@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CFC na Palma da Mão</title>
+
+<style>
+*{box-sizing:border-box;}
+
+body{
+  margin:0;
+  font-family:Arial, Helvetica, sans-serif;
+  background:linear-gradient(180deg,#fff1f1,#f8f8ff);
+  color:#222;
+}
+
+.app{
+  max-width:430px;
+  margin:auto;
+  min-height:100vh;
+  padding:12px;
+}
+
+.header{
+  background:linear-gradient(135deg,#7b0000,#c40000,#ff4b4b);
+  color:white;
+  padding:18px;
+  border-radius:22px;
+  text-align:center;
+  box-shadow:0 6px 18px rgba(0,0,0,.22);
+  margin-bottom:12px;
+}
+
+.header h1{
+  font-size:20px;
+  margin:0;
+}
+
+.header h2{
+  font-size:15px;
+  margin:6px 0 0;
+}
+
+.header p{
+  font-size:12px;
+  margin:6px 0 0;
+}
+
+.topo-info{
+  display:flex;
+  gap:8px;
+  margin-bottom:10px;
+}
+
+.info-box{
+  flex:1;
+  background:white;
+  color:#8b0000;
+  padding:8px;
+  border-radius:14px;
+  font-size:13px;
+  font-weight:bold;
+  text-align:center;
+  box-shadow:0 3px 10px rgba(0,0,0,.10);
+}
+
+.painel{
+  background:white;
+  padding:10px;
+  border-radius:18px;
+  margin-bottom:12px;
+  box-shadow:0 4px 12px rgba(0,0,0,.10);
+}
+
+.painel-titulo{
+  text-align:center;
+  color:#8b0000;
+  font-size:13px;
+  font-weight:bold;
+  margin-bottom:8px;
+}
+
+.grade{
+  display:flex;
+  gap:6px;
+  overflow-x:auto;
+  padding-bottom:4px;
+}
+
+.btn-numero{
+  min-width:42px;
+  padding:7px 8px;
+  border:none;
+  border-radius:12px;
+  background:linear-gradient(135deg,#8b0000,#d60000,#ff4b4b);
+  color:white;
+  font-size:12px;
+  font-weight:bold;
+  cursor:pointer;
+  box-shadow:0 3px 8px rgba(0,0,0,.18);
+}
+
+.btn-numero.ativo{
+  outline:3px solid #ffd166;
+}
+
+.card{
+  background:white;
+  border-radius:24px;
+  padding:18px;
+  box-shadow:0 6px 20px rgba(0,0,0,.13);
+  min-height:520px;
+}
+
+.enunciado{
+  font-size:15px;
+  line-height:1.55;
+  color:#5f0000;
+  font-weight:bold;
+  white-space:pre-line;
+}
+
+.alternativa{
+  background:#fff6f6;
+  border:2px solid #ffd1d1;
+  border-radius:16px;
+  padding:13px;
+  margin:10px 0;
+  cursor:pointer;
+  line-height:1.4;
+  font-size:14px;
+  font-weight:bold;
+}
+
+.alternativa:active{
+  transform:scale(.98);
+}
+
+.correta{
+  background:#dcffdc!important;
+  border-color:#1d9f1d!important;
+}
+
+.errada{
+  background:#ffd7d7!important;
+  border-color:#cc0000!important;
+}
+
+.resposta{
+  display:none;
+  margin-top:18px;
+  background:#fff8df;
+  border-left:6px solid #c40000;
+  border-radius:14px;
+  padding:15px;
+  font-size:14px;
+  line-height:1.55;
+  white-space:pre-line;
+}
+
+.exibir .resposta{
+  display:block;
+}
+
+.botoes{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+  margin-top:18px;
+}
+
+button{
+  background:linear-gradient(135deg,#7b0000,#d60000,#ff4b4b);
+  color:white;
+  border:none;
+  border-radius:14px;
+  padding:12px 8px;
+  font-size:13px;
+  font-weight:bold;
+  cursor:pointer;
+  box-shadow:0 4px 12px rgba(0,0,0,.20);
+}
+
+.btn-largo{
+  grid-column:span 2;
+}
+
+.rodape{
+  text-align:center;
+  color:#7b0000;
+  font-size:12px;
+  font-weight:bold;
+  margin:14px 0 4px;
+}
+
+@media print{
+  body{background:white;}
+  .header,.topo-info,.painel,.botoes,.rodape{display:none!important;}
+  .app{max-width:100%;padding:0;}
+  .card{
+    box-shadow:none;
+    border:1px solid #ddd;
+    border-radius:10px;
+    min-height:auto;
+    page-break-after:always;
+  }
+  .com-resposta .resposta{display:block!important;}
+  .sem-resposta .resposta{display:none!important;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="header">
+  <h1>CFC NA PALMA DA MÃO</h1>
+  <h2>Direito para o CFC</h2>
+  <p>Curso de Contabilidade Professor Moreira</p>
+</div>
+
+<div class="topo-info">
+  <div class="info-box" id="score">0 / 15</div>
+  <div class="info-box" id="contador">Questão 1</div>
+</div>
+
+<div class="painel">
+  <div class="painel-titulo">📌 Toque no número para ir direto</div>
+  <div class="grade" id="painelQuestoes"></div>
+</div>
+
+<div id="quiz"></div>
+
+<div class="rodape">Curso de Contabilidade Professor Moreira</div>
+
+</div>
+
+<script>
+const questoes = [
+{
+q:`01. João comunicou a Maria que:
+
+I. a Lei nº X, editada pela União, disciplinou as situações em que poderia ocorrer a renúncia a determinada posição jurídica;
+II. a renúncia, para ser válida, deveria observar os estritos termos legais;
+III. Pedro renunciou a um direito que deixou de integrar a sua esfera jurídica e, automaticamente, passou a integrar a esfera jurídica de Maria.
+
+Nas situações descritas por João em I, II e III, estamos perante, respectivamente, os denominados:`,
+a:[
+`(A) poder estatal, direito positivo e direito natural.`,
+`(B) direito objetivo, direito natural e faculdade jurídica.`,
+`(C) direito positivo, direito objetivo e direito subjetivo.`,
+`(D) direito subjetivo, direito natural e dinâmica relacional.`
+],
+c:2,
+r:`✅ Gabarito: letra C
+
+I → Direito positivo
+II → Direito objetivo
+III → Direito subjetivo
+
+Direito positivo: norma criada pelo Estado.
+Direito objetivo: regra jurídica em si.
+Direito subjetivo: poder do indivíduo.`
+},
+
+{
+q:`02. Pedro é empregado há exatos três anos da sociedade empresária Alfa. Maria, sua superior hierárquica, decidiu que Pedro deveria ser demitido.
+
+À luz desse quadro, foi corretamente informado que:`,
+a:[
+`(A) cabe a Alfa optar pela concessão de aviso prévio ou pela permanência de Pedro em casa, sem remuneração.`,
+`(B) o aviso prévio a ser dado a Pedro é de 30 dias.`,
+`(C) é necessário o pagamento de indenização correspondente a um mês de trabalho.`,
+`(D) o aviso prévio a ser dado a Pedro é de 39 dias.`
+],
+c:3,
+r:`✅ Gabarito: D
+
+Lei nº 12.506/2011:
+30 dias + 3 dias por ano completo.
+
+Pedro tem 3 anos:
+30 + 9 = 39 dias.`
+},
+
+{
+q:`03. A sociedade empresária Delta foi constituída para venda de livros. Os sócios questionaram o contador sobre os tributos que Delta estava obrigada a recolher.
+
+O contador respondeu corretamente que Delta:`,
+a:[
+`(A) não recolheria nenhum tributo.`,
+`(B) somente recolheria impostos.`,
+`(C) recolheria taxas.`,
+`(D) somente recolheria contribuições de melhoria.`
+],
+c:2,
+r:`✅ Gabarito: C
+
+Livros possuem imunidade de impostos.
+
+Mas imunidade não elimina taxas.
+
+Imunidade tributária ≠ isenção total.`
+},
+
+{
+q:`04. João foi cobrado por associação de moradores, embora jamais tenha se associado. A associação alegou que suas conquistas beneficiavam João.
+
+À luz da narrativa, é correto afirmar que:`,
+a:[
+`(A) como é obrigatória a associação de João, o débito é devido.`,
+`(B) ainda que seja beneficiado, cabe a João decidir se irá se associar, logo o débito é indevido.`,
+`(C) se a associação foi autorizada pelo Município, a associação é obrigatória.`,
+`(D) associações sem fins lucrativos não podem cobrar mensalidades.`
+],
+c:1,
+r:`✅ Gabarito: B
+
+A Constituição garante liberdade de associação.
+
+Ninguém é obrigado a se associar.
+Benefício indireto não gera obrigação de pagar.`
+},
+
+{
+q:`05. A sociedade Alfa queria contratar com o Estado Beta para fornecer móveis a escolas públicas.
+
+Foi corretamente informado que:`,
+a:[
+`(A) contratos do Estado seguem sempre o direito privado.`,
+`(B) todo contrato do Estado deve ser antecedido de licitação, sem exceção.`,
+`(C) ressalvadas as exceções legais, contrato administrativo exige licitação.`,
+`(D) licitação depende apenas da conveniência da autoridade.`
+],
+c:2,
+r:`✅ Gabarito: C
+
+Licitação é regra.
+Dispensa e inexigibilidade são exceções legais.`
+},
+
+{
+q:`06. Sobre previdência e assistência social, especialmente quanto ao caráter contributivo, é correto afirmar que:`,
+a:[
+`(A) ambas têm caráter necessariamente contributivo.`,
+`(B) a assistência social assegura benefícios independentemente de contribuição.`,
+`(C) a assistência social se confunde com previdência pública.`,
+`(D) a assistência social é uma forma de previdência social.`
+],
+c:1,
+r:`✅ Gabarito: B
+
+Previdência social: contributiva.
+Assistência social: não contributiva.
+Saúde: não contributiva.`
+},
+
+{
+q:`07. João não recebeu pagamento de Pedro e ficou preocupado com a prescrição. Pedro disse que renunciaria à prescrição.
+
+Segundo o Código Civil, essa renúncia:`,
+a:[
+`(A) não é admitida.`,
+`(B) deve ser expressa, sendo vedada a renúncia tácita.`,
+`(C) só pode ser realizada depois que a prescrição se consumar.`,
+`(D) pode ser realizada antes ou após a consumação da prescrição.`
+],
+c:2,
+r:`✅ Gabarito: C
+
+A renúncia à prescrição só pode ocorrer depois de consumada.
+
+Pode ser expressa ou tácita.`
+},
+
+{
+q:`08. João e Maria faleceram no mesmo acidente, sem possibilidade de saber quem faleceu primeiro.
+
+Nesse caso, presume-se que:`,
+a:[
+`(A) o mais velho faleceu primeiro.`,
+`(B) o mais jovem faleceu primeiro.`,
+`(C) faleceram ao mesmo tempo.`,
+`(D) quem teve o inventário aberto antes faleceu primeiro.`
+],
+c:2,
+r:`✅ Gabarito: C
+
+Comoriência:
+quando não se sabe quem morreu primeiro, presume-se morte simultânea.`
+},
+
+{
+q:`09. Joana soube de decisão administrativa com eficácia normativa. Pelo CTN, seus efeitos normativos ocorrem, salvo disposição em contrário:`,
+a:[
+`(A) na data da publicação.`,
+`(B) trinta dias após a publicação.`,
+`(C) noventa dias após a publicação.`,
+`(D) no exercício financeiro seguinte.`
+],
+c:1,
+r:`✅ Gabarito: B
+
+Atos normativos tributários entram em vigor 30 dias após a publicação, salvo disposição em contrário.`
+},
+
+{
+q:`10. Avalie se os princípios da Administração Pública incluem:
+
+I. a legalidade;
+II. a moralidade;
+III. a livre concorrência;
+IV. a publicidade.
+
+São de fato princípios da Administração Pública os itens:`,
+a:[
+`(A) I e II, apenas.`,
+`(B) II, III e IV, apenas.`,
+`(C) I, II e IV, apenas.`,
+`(D) I, II, III e IV.`
+],
+c:2,
+r:`✅ Gabarito: C
+
+LIMPE:
+Legalidade, Impessoalidade, Moralidade, Publicidade e Eficiência.
+
+Livre concorrência é princípio da ordem econômica.`
+},
+
+{
+q:`11. Sobre limitações ao poder de tributar, assinale a afirmativa correta:`,
+a:[
+`(A) A noventena não se aplica às contribuições sociais.`,
+`(B) A legalidade tributária exige sempre lei complementar.`,
+`(C) A isonomia garante tratamento igualitário aos que estão em situação equivalente.`,
+`(D) A irretroatividade veda até lei expressamente interpretativa.`
+],
+c:2,
+r:`✅ Gabarito: C
+
+A isonomia tributária exige tratamento igual aos contribuintes em situação equivalente.`
+},
+
+{
+q:`12. Sobre obrigação tributária e tributo, assinale a afirmativa correta:`,
+a:[
+`(A) ISS e ICMS são ambos de competência estadual.`,
+`(B) Obrigação principal é pagar; obrigação acessória envolve deveres instrumentais.`,
+`(C) IRPJ é tributo indireto.`,
+`(D) O fato gerador do ICMS é o lucro.`
+],
+c:1,
+r:`✅ Gabarito: B
+
+Obrigação principal = pagar.
+Obrigação acessória = fazer, declarar, emitir nota, escriturar.`
+},
+
+{
+q:`13. Segundo o Art. 5º da Lei nº 14.133/2021, avalie:
+
+I. Impessoalidade;
+II. Transparência;
+III. Racionalidade econômica;
+IV. Probidade administrativa.
+
+Estão expressamente listados no Art. 5º da Lei os princípios:`,
+a:[
+`(A) I e IV, apenas.`,
+`(B) II e III, apenas.`,
+`(C) I, II e IV, apenas.`,
+`(D) I, II, III e IV.`
+],
+c:2,
+r:`✅ Gabarito: C
+
+Impessoalidade, transparência e probidade administrativa estão expressamente previstas.
+
+Racionalidade econômica não está expressamente listada.`
+},
+
+{
+q:`14. Segundo o Código Tributário Nacional, assinale a opção que define corretamente o tributo:`,
+a:[
+`(A) Prestação pecuniária voluntária, instituída por medida provisória.`,
+`(B) Sanção de ato ilícito, cobrada compulsoriamente em bens ou serviços.`,
+`(C) Prestação compulsória em bens, instituída por qualquer ato normativo.`,
+`(D) Prestação pecuniária compulsória, em moeda ou equivalente, que não constitua sanção de ato ilícito, instituída em lei e cobrada mediante atividade administrativa plenamente vinculada.`
+],
+c:3,
+r:`✅ Gabarito: D
+
+Tributo é:
+compulsório;
+em moeda;
+não é sanção;
+instituído em lei;
+cobrado por atividade vinculada.`
+},
+
+{
+q:`15. Segundo a LC nº 123/2006, os limites de receita bruta anual são:`,
+a:[
+`(A) ME até R$ 120.000,00 e EPP até R$ 1.200.000,00.`,
+`(B) ME até R$ 360.000,00 e EPP acima de R$ 360.000,00 até R$ 4.800.000,00.`,
+`(C) ME até R$ 81.000,00 e EPP até R$ 4.800.000,00.`,
+`(D) limites fixados anualmente por decreto.`
+],
+c:1,
+r:`✅ Gabarito: B
+
+ME: até R$ 360.000,00.
+EPP: acima de R$ 360.000,00 até R$ 4.800.000,00.`
+}
+];
+
+let atual = 0;
+let pontos = 0;
+let respondidas = Array(questoes.length).fill(false);
+let respostasAluno = Array(questoes.length).fill(null);
+
+function carregarQuestao(){
+  const q = questoes[atual];
+
+  document.getElementById("contador").innerText = `Questão ${atual + 1}`;
+  document.getElementById("quiz").innerHTML = `
+    <div class="card" id="card">
+      <div class="enunciado">${q.q}</div>
+
+      ${q.a.map((alt,i)=>`
+        <div class="alternativa" onclick="responder(${i})">${alt}</div>
+      `).join("")}
+
+      <div class="resposta">${q.r}</div>
+
+      <div class="botoes">
+        <button onclick="voltar()">⬅️ Voltar</button>
+        <button onclick="proxima()">Próxima ➡️</button>
+        <button onclick="mostrarResposta()" class="btn-largo">👁️ Mostrar resposta</button>
+        <button onclick="imprimirComResposta()">📄 Com resposta</button>
+        <button onclick="imprimirSemResposta()">📄 Sem resposta</button>
+        <button onclick="reiniciar()" class="btn-largo">🔄 Reiniciar</button>
+      </div>
+    </div>
+  `;
+
+  restaurarVisual();
+  atualizarPainel();
+}
+
+function responder(i){
+  if(respondidas[atual]) return;
+
+  respondidas[atual] = true;
+  respostasAluno[atual] = i;
+
+  if(i === questoes[atual].c) pontos++;
+
+  marcarAlternativas();
+  document.getElementById("card").classList.add("exibir");
+  atualizarScore();
+  atualizarPainel();
+}
+
+function marcarAlternativas(){
+  const alternativas = document.querySelectorAll(".alternativa");
+
+  alternativas.forEach((alt,index)=>{
+    if(index === questoes[atual].c) alt.classList.add("correta");
+    if(index === respostasAluno[atual] && index !== questoes[atual].c) alt.classList.add("errada");
+  });
+}
+
+function restaurarVisual(){
+  if(respondidas[atual]){
+    marcarAlternativas();
+    document.getElementById("card").classList.add("exibir");
+  }
+}
+
+function atualizarScore(){
+  document.getElementById("score").innerText = `${pontos} / ${questoes.length}`;
+}
+
+function atualizarPainel(){
+  const painel = document.getElementById("painelQuestoes");
+  painel.innerHTML = "";
+
+  questoes.forEach((q,i)=>{
+    let status = "⏳";
+
+    if(respondidas[i]){
+      status = respostasAluno[i] === questoes[i].c ? "✅" : "❌";
+    }
+
+    painel.innerHTML += `
+      <button class="btn-numero ${i === atual ? 'ativo' : ''}" onclick="irPara(${i})">
+        ${i + 1} ${status}
+      </button>
+    `;
+  });
+}
+
+function irPara(i){
+  atual = i;
+  carregarQuestao();
+}
+
+function mostrarResposta(){
+  document.getElementById("card").classList.add("exibir");
+}
+
+function proxima(){
+  if(atual < questoes.length - 1){
+    atual++;
+    carregarQuestao();
+  }
+}
+
+function voltar(){
+  if(atual > 0){
+    atual--;
+    carregarQuestao();
+  }
+}
+
+function reiniciar(){
+  atual = 0;
+  pontos = 0;
+  respondidas = Array(questoes.length).fill(false);
+  respostasAluno = Array(questoes.length).fill(null);
+  atualizarScore();
+  carregarQuestao();
+}
+
+function gerarTodas(){
+  const quiz = document.getElementById("quiz");
+  quiz.innerHTML = "";
+
+  questoes.forEach((q)=>{
+    quiz.innerHTML += `
+      <div class="card">
+        <div class="enunciado">${q.q}</div>
+        ${q.a.map(alt=>`<div class="alternativa">${alt}</div>`).join("")}
+        <div class="resposta">${q.r}</div>
+      </div>
+    `;
+  });
+}
+
+function imprimirComResposta(){
+  document.body.classList.remove("sem-resposta");
+  document.body.classList.add("com-resposta");
+  gerarTodas();
+  window.print();
+  carregarQuestao();
+}
+
+function imprimirSemResposta(){
+  document.body.classList.remove("com-resposta");
+  document.body.classList.add("sem-resposta");
+  gerarTodas();
+  window.print();
+  carregarQuestao();
+}
+
+carregarQuestao();
+atualizarScore();
+</script>
+
+</body>
+</html>
